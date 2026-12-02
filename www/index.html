@@ -52,20 +52,15 @@ async function token(){if(!sess)return null;if(Date.now()<sess.exp)return sess.i
 async function fs(path,opt){const t=await token();if(!t)throw new Error('signin');opt=opt||{};opt.headers={...(opt.headers||{}),Authorization:'Bearer '+t,'Content-Type':'application/json'};return fetch(path,opt)}
 function parseDoc(j){const f=j.fields||{};const sv={};const m=(f.sv&&f.sv.mapValue&&f.sv.mapValue.fields)||{};Object.keys(m).forEach(k=>sv[k]=true);
  return {pts:iv(f.pts),day:iv(f.day),dayPts:iv(f.dayPts),ads:iv(f.ads),sv}}
+const WK='https://lido-points.walid-adel-ahmed1.workers.dev';
+async function wk(path,opt){const t=await token();if(!t)throw new Error('signin');opt=opt||{};opt.headers={...(opt.headers||{}),Authorization:'Bearer '+t,'Content-Type':'application/json'};return fetch(WK+path,opt)}
+function setDoc(j){doc={pts:j.pts||0,day:dayNum(),dayPts:j.dayPts||0,ads:j.ads||0,sv:{}};(j.sv||[]).forEach(k=>doc.sv[k]=true);pts=doc.pts;done=doc.sv}
 async function loadDoc(){if(!sess){doc=null;pts=0;done={};return}
- try{const r=await fs(FS+'/storeUsers/'+sess.uid);
-  if(r.status==404){const c=await fs(FS+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:'projects/'+PID+'/databases/(default)/documents/storeUsers/'+sess.uid,fields:{pts:I(0),day:I(dayNum()),dayPts:I(0),ads:I(0),sv:{mapValue:{}}}},updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
-   if(!c.ok)throw new Error('create');doc={pts:0,day:dayNum(),dayPts:0,ads:0,sv:{}}}
-  else if(r.ok)doc=parseDoc(await r.json());else throw new Error('get');
-  pts=doc.pts;done=doc.sv}catch(e){if(e.message!='signin')toast('تعذر الاتصال بالسيرفر')}}
+ try{const r=await wk('/me');if(!r.ok)throw new Error('get');setDoc(await r.json())}catch(e){if(e.message!='signin')toast('تعذر الاتصال بالسيرفر')}}
 async function award(delta,svKey,answers){
- for(let tries=0;tries<2;tries++){await loadDoc();if(!doc)return false;
-  const same=doc.day==dayNum(),bp=same?doc.dayPts:0,ba=same?doc.ads:0;
-  const f={pts:I(doc.pts+delta),day:I(dayNum()),dayPts:I(bp+delta),ads:I(ba+(svKey?0:1))};
-  const mask=['pts','day','dayPts','ads'];const w=[{update:{name:'projects/'+PID+'/databases/(default)/documents/storeUsers/'+sess.uid,fields:f},updateMask:{fieldPaths:mask},updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:true}}];
-  if(svKey){f.sv={mapValue:{fields:{[svKey]:{booleanValue:true}}}};mask.push('sv.'+svKey);
-   w.push({update:{name:'projects/'+PID+'/databases/(default)/documents/surveyAnswers/'+sess.uid+'_'+svKey,fields:{a:{arrayValue:{values:answers.map(I)}}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}})}
-  try{const r=await fs(FS+':commit',{method:'POST',body:JSON.stringify({writes:w})});if(r.ok){await loadDoc();render();return true}}catch(e){}}
+ try{if(svKey){const r=await wk('/survey',{method:'POST',body:JSON.stringify({id:svKey,answers})});if(r.ok){setDoc(await r.json());render();return true}return false}
+  for(let i=0;i<6;i++){const r=await wk('/ad',{method:'POST'});if(r.ok){setDoc(await r.json());render();return true}
+   if(r.status!=202)return false;await new Promise(z=>setTimeout(z,3000))}}catch(e){}
  return false}
 async function signIn(){if(!FA){toast('تسجيل الدخول على الموبايل بس');return}
  try{const r=await FA.signInWithGoogle();const gid=r.credential&&r.credential.idToken;if(!gid)throw new Error('no token');
@@ -117,7 +112,7 @@ async function watchAd(){
  adBusy=true;let rewarded=false;
  try{await AdMob.initialize({initializeForTesting:TESTADS});
   const h=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true});
-  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:TESTADS});await AdMob.showRewardVideoAd();
+  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:TESTADS,ssv:{userId:sess.uid}});await AdMob.showRewardVideoAd();
   await new Promise(r=>setTimeout(r,800));try{h.remove()}catch(e){}
   if(rewarded){const ok=await award(AD_PTS,null);toast(ok?'+'+AD_PTS+' نقطة':'السيرفر رفض (الحد اليومي؟)')}}
  catch(e){toast('مفيش إعلان متاح دلوقتي')}
