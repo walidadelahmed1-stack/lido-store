@@ -3,5 +3,15 @@
   "appName": "متجر ليدو",
   "webDir": "www",
   "backgroundColor": "#0e1220",
-  "server": { "androidScheme": "https" }
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
 }

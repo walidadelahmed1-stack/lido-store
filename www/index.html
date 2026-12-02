@@ -36,11 +36,44 @@ const Lido=CP.LidoStore, AdMob=CP.AdMob;
 const ADS={rewarded:'ca-app-pub-3940256099942544/5224354917'};
 let cat=[],surveys=[],inst={},tab='home',cur=null,busy={},sv=null,q=0,ans=[];
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
-let pts=ls.get('pts',0),done=ls.get('done',{}),adToday=ls.get('adToday',{d:'',n:0});
+let doc=null,sess=ls.get('sess',null),pts=0,done={};
+const FA=CP.FirebaseAuthentication;
+const KEY='AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA',PID='untangling-the-threads';
+const FS='https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents';
 const DAILY_AD_MAX=5,AD_PTS=10;
-const today=()=>new Date().toISOString().slice(0,10);
+const dayNum=()=>Math.floor(Date.now()/86400000);
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
-function addPts(n){pts+=n;ls.set('pts',pts);render()}
+const I=n=>({integerValue:String(n)});
+const iv=f=>f&&f.integerValue!==undefined?parseInt(f.integerValue):0;
+async function token(){if(!sess)return null;if(Date.now()<sess.exp)return sess.idToken;
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(sess.refresh)});
+ const j=await r.json();if(!j.id_token){sess=null;ls.set('sess',null);return null}
+ sess={...sess,idToken:j.id_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000-60000};ls.set('sess',sess);return sess.idToken}
+async function fs(path,opt){const t=await token();if(!t)throw new Error('signin');opt=opt||{};opt.headers={...(opt.headers||{}),Authorization:'Bearer '+t,'Content-Type':'application/json'};return fetch(path,opt)}
+function parseDoc(j){const f=j.fields||{};const sv={};const m=(f.sv&&f.sv.mapValue&&f.sv.mapValue.fields)||{};Object.keys(m).forEach(k=>sv[k]=true);
+ return {pts:iv(f.pts),day:iv(f.day),dayPts:iv(f.dayPts),ads:iv(f.ads),sv}}
+async function loadDoc(){if(!sess){doc=null;pts=0;done={};return}
+ try{const r=await fs(FS+'/storeUsers/'+sess.uid);
+  if(r.status==404){const c=await fs(FS+':commit',{method:'POST',body:JSON.stringify({writes:[{update:{name:'projects/'+PID+'/databases/(default)/documents/storeUsers/'+sess.uid,fields:{pts:I(0),day:I(dayNum()),dayPts:I(0),ads:I(0),sv:{mapValue:{}}}},updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]})});
+   if(!c.ok)throw new Error('create');doc={pts:0,day:dayNum(),dayPts:0,ads:0,sv:{}}}
+  else if(r.ok)doc=parseDoc(await r.json());else throw new Error('get');
+  pts=doc.pts;done=doc.sv}catch(e){if(e.message!='signin')toast('تعذر الاتصال بالسيرفر')}}
+async function award(delta,svKey,answers){
+ for(let tries=0;tries<2;tries++){await loadDoc();if(!doc)return false;
+  const same=doc.day==dayNum(),bp=same?doc.dayPts:0,ba=same?doc.ads:0;
+  const f={pts:I(doc.pts+delta),day:I(dayNum()),dayPts:I(bp+delta),ads:I(ba+(svKey?0:1))};
+  const mask=['pts','day','dayPts','ads'];const w=[{update:{name:'projects/'+PID+'/databases/(default)/documents/storeUsers/'+sess.uid,fields:f},updateMask:{fieldPaths:mask},updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:true}}];
+  if(svKey){f.sv={mapValue:{fields:{[svKey]:{booleanValue:true}}}};mask.push('sv.'+svKey);
+   w.push({update:{name:'projects/'+PID+'/databases/(default)/documents/surveyAnswers/'+sess.uid+'_'+svKey,fields:{a:{arrayValue:{values:answers.map(I)}}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}})}
+  try{const r=await fs(FS+':commit',{method:'POST',body:JSON.stringify({writes:w})});if(r.ok){await loadDoc();render();return true}}catch(e){}}
+ return false}
+async function signIn(){if(!FA){toast('تسجيل الدخول على الموبايل بس');return}
+ try{const r=await FA.signInWithGoogle();const gid=r.credential&&r.credential.idToken;if(!gid)throw new Error('no token');
+  const res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postBody:'id_token='+gid+'&providerId=google.com',requestUri:'http://localhost',returnIdpCredential:true,returnSecureToken:true})});
+  const j=await res.json();if(!j.idToken)throw new Error('fb');
+  sess={uid:j.localId,idToken:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000-60000,name:j.displayName||j.email||''};ls.set('sess',sess);
+  await loadDoc();render();toast('تم تسجيل الدخول')}catch(e){toast('فشل تسجيل الدخول')}}
+async function signOut(){try{if(FA)await FA.signOut()}catch(e){}sess=null;ls.set('sess',null);doc=null;pts=0;done={};render()}
 async function load(f){try{const r=await fetch(RAW+f+'?t='+Date.now());if(r.ok)return await r.json()}catch(e){}try{return await (await fetch(f)).json()}catch(e){return null}}
 async function refreshInst(){if(!Lido)return;try{const r=await Lido.getInstalled({packages:cat.map(a=>a.id)});inst=r.apps||{}}catch(e){}render()}
 function status(a){const v=inst[a.id];if(v===undefined)return'new';return v>=a.versionCode?'ok':'up'}
@@ -72,29 +105,34 @@ function detail(){const x=cat.find(a=>a.id==cur);
  <h2 style="padding:8px 0">عن اللعبة</h2><p style="color:#c9cee0;font-size:14px;line-height:1.7">${x.desc}</p>
  <div class=warn>أول مرة: أندرويد هيطلب تسمح للمتجر بتثبيت التطبيقات (السماح من هذا المصدر). ده طبيعي لأي متجر خارج جوجل بلاي.</div></div>`}
 function earn(){
- const left=DAILY_AD_MAX-(adToday.d==today()?adToday.n:0);
- return `<header><div><h1>اكسب نقاط</h1><p>استطلاعات وإعلانات مكافآت</p></div><div class=pts>⭐ ${pts}</div></header>
- <h2>شاهد إعلان وخد ${AD_PTS} نقاط</h2><div class=card><b>إعلان مكافأة</b><p style="color:var(--mut);font-size:12px;margin:6px 0 12px">باقي النهارده: ${left} من ${DAILY_AD_MAX}</p><button class=btn ${left<=0?'disabled':''} onclick="watchAd()">شاهد الإعلان</button></div>
+ if(!sess)return `<header><div><h1>اكسب نقاط</h1><p>استطلاعات وإعلانات مكافآت</p></div></header><div class=card><b>سجّل دخول بجوجل</b><p style="color:var(--mut);font-size:13px;margin:8px 0 14px;line-height:1.7">النقاط بتتحفظ على السيرفر على حسابك، وكل حساب له حد يومي. من غير حساب مفيش نقاط.</p><button class=btn onclick="signIn()">دخول بجوجل</button></div>`;
+ const same=doc&&doc.day==dayNum(),left=DAILY_AD_MAX-(same?doc.ads:0),dl=150-(same?doc.dayPts:0);
+ return `<header><div><h1>اكسب نقاط</h1><p>باقي النهارده: ${Math.max(0,dl)} نقطة</p></div><div class=pts>⭐ ${pts}</div></header>
+ <h2>شاهد إعلان وخد ${AD_PTS} نقاط</h2><div class=card><b>إعلان مكافأة</b><p style="color:var(--mut);font-size:12px;margin:6px 0 12px">باقي النهارده: ${left} من ${DAILY_AD_MAX}</p><button class=btn ${left<=0||dl<=0?'disabled':''} onclick="watchAd()">شاهد الإعلان</button></div>
  <h2>الاستطلاعات</h2>${surveys.map(s=>`<div class=row><div class=ic style="background:#2a3352">📝</div><div class=m><b>${s.title}</b><small>${s.q.length} أسئلة · ${s.reward} نقطة</small></div>${done[s.id]?'<button class="btn open" disabled>تم</button>':`<button class=btn onclick="startSurvey('${s.id}')">ابدأ</button>`}</div>`).join('')}`}
+let adBusy=false;
 async function watchAd(){
- if(adToday.d!=today())adToday={d:today(),n:0};
- if(adToday.n>=DAILY_AD_MAX){toast('خلصت حدك اليومي');return}
- if(!AdMob){toast('الإعلانات بتشتغل على الموبايل بس');return}
+ if(adBusy)return;if(!AdMob){toast('الإعلانات بتشتغل على الموبايل بس');return}
+ adBusy=true;let rewarded=false;
  try{await AdMob.initialize({initializeForTesting:true});
-  AdMob.addListener('onRewardedVideoAdReward',()=>{adToday.n++;ls.set('adToday',adToday);addPts(AD_PTS);toast('+'+AD_PTS+' نقطة')});
-  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:true});await AdMob.showRewardVideoAd()}
- catch(e){toast('مفيش إعلان متاح دلوقتي')}}
+  const h=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true});
+  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:true});await AdMob.showRewardVideoAd();
+  await new Promise(r=>setTimeout(r,800));try{h.remove()}catch(e){}
+  if(rewarded){const ok=await award(AD_PTS,null);toast(ok?'+'+AD_PTS+' نقطة':'السيرفر رفض (الحد اليومي؟)')}}
+ catch(e){toast('مفيش إعلان متاح دلوقتي')}
+ adBusy=false}
 function startSurvey(id){sv=surveys.find(s=>s.id==id);q=0;ans=[];render()}
 function surveyView(){const Q=sv.q[q];
  return `<span class=back onclick="sv=null;render()">→ خروج</span><div class=pad><small style="color:var(--mut)">سؤال ${q+1} من ${sv.q.length}</small><div class=bar><i style="width:${q*100/sv.q.length}%"></i></div><h2 style="padding:18px 0 14px">${Q.t}</h2>${Q.o.map((o,i)=>`<button class=opt onclick="pick(${i})">${o}</button>`).join('')}</div>`}
-function pick(i){ans.push(i);if(q+1<sv.q.length){q++;render()}else{done[sv.id]=ans;ls.set('done',done);addPts(sv.reward);toast('+'+sv.reward+' نقطة، شكرًا');sv=null;render()}}
+async function pick(i){ans.push(i);if(q+1<sv.q.length){q++;render()}else{const S=sv;sv=null;const ok=await award(S.reward,S.id,ans);toast(ok?'+'+S.reward+' نقطة، شكرًا':'السيرفر رفض الاستطلاع');render()}}
 function me(){
- return `<header><h1>حسابي</h1></header><div class=card><small style="color:var(--mut)">رصيدك</small><div style="font-size:34px;font-weight:800;color:#ffd166;margin:6px 0">⭐ ${pts}</div><button class=btn disabled>سحب (قريبًا)</button><p style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.7">السحب هيتفتح لما أرباح الإعلانات تغطي المكافآت. النقاط محفوظة على جهازك دلوقتي.</p></div>
- <div class=card><b>التحديثات</b><p style="color:var(--mut);font-size:13px;margin-top:6px">${cat.filter(a=>status(a)=='up').length?cat.filter(a=>status(a)=='up').map(a=>a.name).join('، ')+' فيها تحديث':'كل حاجة محدثة'}</p></div>`}
+ const up=cat.filter(a=>status(a)=='up').map(a=>a.name);
+ return `<header><h1>حسابي</h1></header>`+(sess?`<div class=card><small style="color:var(--mut)">${sess.name||'حسابك'}</small><div style="font-size:34px;font-weight:800;color:#ffd166;margin:6px 0">⭐ ${pts}</div><button class=btn disabled>سحب (قريبًا)</button><p style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.7">السحب هيتفتح لما أرباح الإعلانات تغطي المكافآت. النقاط محفوظة على السيرفر.</p><button class="btn open" style="margin-top:12px" onclick="signOut()">خروج</button></div>`:`<div class=card><b>مش مسجل</b><p style="color:var(--mut);font-size:13px;margin:8px 0 14px">سجّل بجوجل عشان تجمع نقاط.</p><button class=btn onclick="signIn()">دخول بجوجل</button></div>`)+
+ `<div class=card><b>التحديثات</b><p style="color:var(--mut);font-size:13px;margin-top:6px">${up.length?up.join('، ')+' فيها تحديث':'كل حاجة محدثة'}</p></div>`}
 function render(){const ap=document.getElementById('app');
  let h;if(sv)h=surveyView();else if(cur)h=detail();else h=tab=='home'?home():tab=='games'?games():tab=='earn'?earn():me();
  const nv=(k,i,t)=>`<div class="${tab==k&&!sv&&!cur?'on':''}" onclick="tab='${k}';cur=null;sv=null;render()"><i>${i}</i>${t}</div>`;
  ap.innerHTML=h+`<nav>${nv('home','🏠','الرئيسية')}${nv('games','🎮','الألعاب')}${nv('earn','⭐','اكسب')}${nv('me','👤','حسابي')}</nav>`}
-(async()=>{const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst()})();
+(async()=>{const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst();loadDoc().then(render)})();
 document.addEventListener('backbutton',()=>{});
 </script></body></html>

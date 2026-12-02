@@ -14,6 +14,13 @@ for f in os.listdir(pkgdir):
         os.remove(os.path.join(pkgdir, f))
 shutil.copy('native/LidoStorePlugin.java', pkgdir + '/LidoStorePlugin.java')
 shutil.copy('native/MainActivity.java', pkgdir + '/MainActivity.java')
+shutil.copy('native/UpdateWorker.java', pkgdir + '/UpdateWorker.java')
+shutil.copy('google-services.json', app + '/google-services.json')
+vp = 'android/variables.gradle'
+v = open(vp).read()
+if 'rgcfaIncludeGoogle' not in v:
+    v = v.replace('ext {', 'ext {\n    rgcfaIncludeGoogle = true', 1)
+    open(vp, 'w').write(v)
 os.makedirs(app + '/src/main/res/xml', exist_ok=True)
 shutil.copy('native/file_paths.xml', app + '/src/main/res/xml/lido_file_paths.xml')
 
@@ -21,7 +28,7 @@ shutil.copy('native/file_paths.xml', app + '/src/main/res/xml/lido_file_paths.xm
 mp = app + '/src/main/AndroidManifest.xml'
 m = open(mp, encoding='utf-8').read()
 perms = ['android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES',
-         'com.google.android.gms.permission.AD_ID', 'android.permission.INTERNET']
+         'com.google.android.gms.permission.AD_ID', 'android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS']
 for p in perms:
     if p not in m:
         m = m.replace('</manifest>', '    <uses-permission android:name="%s" />\n</manifest>' % p)
@@ -69,6 +76,8 @@ android {
     }
 }
 '''
+if 'androidx.work:work-runtime' not in g:
+    g += "\n\ndependencies {\n    implementation 'androidx.work:work-runtime:2.9.1'\n}\n"
 vc = os.environ.get('GITHUB_RUN_NUMBER', '1')
 g = re.sub(r'versionCode \d+', 'versionCode ' + vc, g)
 g = re.sub(r'versionName "[^"]*"', 'versionName "1.0.' + vc + '"', g)
