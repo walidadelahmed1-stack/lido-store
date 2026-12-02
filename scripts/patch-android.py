@@ -1,0 +1,76 @@
+# Runs in GitHub Actions after "npx cap add android".
+import base64, json, os, re, shutil
+from PIL import Image, ImageDraw
+
+app = 'android/app'
+pkgdir = app + '/src/main/java/com/walidadel/lidostore'
+cfg = json.load(open('admob.json'))
+cfg = cfg['live'] if cfg.get('mode') == 'live' else cfg['test']
+
+# native plugin + MainActivity + file provider paths
+os.makedirs(pkgdir, exist_ok=True)
+for f in os.listdir(pkgdir):
+    if f.endswith('.java'):
+        os.remove(os.path.join(pkgdir, f))
+shutil.copy('native/LidoStorePlugin.java', pkgdir + '/LidoStorePlugin.java')
+shutil.copy('native/MainActivity.java', pkgdir + '/MainActivity.java')
+os.makedirs(app + '/src/main/res/xml', exist_ok=True)
+shutil.copy('native/file_paths.xml', app + '/src/main/res/xml/lido_file_paths.xml')
+
+# manifest
+mp = app + '/src/main/AndroidManifest.xml'
+m = open(mp, encoding='utf-8').read()
+perms = ['android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES',
+         'com.google.android.gms.permission.AD_ID', 'android.permission.INTERNET']
+for p in perms:
+    if p not in m:
+        m = m.replace('</manifest>', '    <uses-permission android:name="%s" />\n</manifest>' % p)
+add = '''<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/lido_file_paths" />
+        </provider>
+    </application>''' % cfg['appId']
+if 'lido_file_paths' not in m:
+    m = m.replace('</application>', add, 1)
+open(mp, 'w', encoding='utf-8').write(m)
+
+# icon (pre-rendered, Cairo font)
+im = Image.open('icon.png').convert('RGBA')
+res = app + '/src/main/res'
+shutil.rmtree(res + '/mipmap-anydpi-v26', ignore_errors=True)
+for dn, p in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+    pdir = '%s/mipmap-%s' % (res, dn)
+    os.makedirs(pdir, exist_ok=True)
+    r = im.resize((p, p), Image.LANCZOS)
+    for n in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
+        r.save(pdir + '/' + n)
+
+# signing (key lives in GitHub Secrets only)
+b64 = os.environ.get('LIDO_KEYSTORE_B64', '').strip()
+if not b64 or not os.environ.get('LIDO_KEY_PASS'):
+    raise SystemExit('MISSING SECRETS: LIDO_KEYSTORE_B64 and LIDO_KEY_PASS')
+open(app + '/lido.keystore', 'wb').write(base64.b64decode(b64))
+gp = app + '/build.gradle'
+g = open(gp, encoding='utf-8').read()
+if 'lidoSign' not in g:
+    g += '''
+
+android {
+    signingConfigs {
+        lidoSign {
+            storeFile file('lido.keystore')
+            storePassword System.getenv('LIDO_KEY_PASS')
+            keyAlias 'lido'
+            keyPassword System.getenv('LIDO_KEY_PASS')
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.lidoSign }
+    }
+}
+'''
+vc = os.environ.get('GITHUB_RUN_NUMBER', '1')
+g = re.sub(r'versionCode \d+', 'versionCode ' + vc, g)
+g = re.sub(r'versionName "[^"]*"', 'versionName "1.0.' + vc + '"', g)
+open(gp, 'w', encoding='utf-8').write(g)
+print('patched, build', vc)

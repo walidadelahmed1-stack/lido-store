@@ -1,0 +1,7 @@
+{
+  "appId": "com.walidadel.lidostore",
+  "appName": "متجر ليدو",
+  "webDir": "www",
+  "backgroundColor": "#0e1220",
+  "server": { "androidScheme": "https" }
+}

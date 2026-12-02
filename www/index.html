@@ -1,0 +1,100 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>متجر ليدو</title>
+<style>
+:root{--bg:#0e1220;--card:#171d31;--mut:#8b93ab;--ac:#22d3a6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:#fff;font-family:system-ui,"Noto Sans Arabic",sans-serif;padding-bottom:84px;padding-top:env(safe-area-inset-top)}
+header{padding:22px 18px 8px;background:linear-gradient(180deg,#1b2342,var(--bg));display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px}header p{color:var(--mut);font-size:13px;margin-top:4px}
+.pts{background:#2a3352;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;color:#ffd166}
+.search{margin:14px 18px;background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:8px}
+.search input{background:none;border:0;color:#fff;flex:1;font:inherit;outline:0}
+h2{font-size:16px;padding:16px 18px 8px}
+.hero{margin:0 18px;border-radius:20px;padding:20px;display:flex;gap:14px;align-items:center;min-height:130px}
+.ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:32px;flex:none;box-shadow:0 6px 16px #0006}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);margin:0 18px 10px;padding:12px;border-radius:16px}
+.row .m{flex:1;min-width:0}.row b{display:block;font-size:15px}.row small{color:var(--mut);font-size:12px}
+.btn{background:var(--ac);color:#04251c;border:0;border-radius:20px;padding:9px 18px;font:inherit;font-weight:700;font-size:14px;min-width:78px}
+.btn.up{background:#f59e0b}.btn.open{background:#2a3352;color:#fff}.btn:disabled{opacity:.6}
+.hero .btn{background:#fff;color:#111}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121830;display:flex;justify-content:space-around;padding:10px 0 calc(12px + env(safe-area-inset-bottom));font-size:11px;color:var(--mut)}
+nav div{text-align:center;flex:1}nav .on{color:var(--ac)}nav i{display:block;font-style:normal;font-size:20px}
+.pad{padding:18px}.top{display:flex;gap:16px;align-items:center}.big{width:92px;height:92px;font-size:46px;border-radius:22px}
+.st{display:flex;justify-content:space-around;margin:18px 0;background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.st span{font-size:12px;color:var(--mut);display:block}.st b{font-size:15px}
+.warn{background:#2a2410;border:1px solid #6b5a14;color:#f7d774;padding:10px 12px;border-radius:12px;font-size:12px;margin-top:12px;line-height:1.6}
+.bar{height:6px;background:#2a3352;border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0}
+.opt{display:block;width:100%;text-align:right;background:var(--card);border:2px solid transparent;color:#fff;font:inherit;padding:14px;border-radius:14px;margin-bottom:10px}
+.opt.sel{border-color:var(--ac)}
+.back{color:var(--ac);padding:14px 18px;display:block;font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 18px 12px}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;font-size:13px;z-index:9;display:none}
+</style></head><body><div id="app"></div><div class="toast" id="toast"></div>
+<script>
+const RAW='https://raw.githubusercontent.com/walidadelahmed1-stack/lido-store/main/www/';
+const CP=window.Capacitor&&window.Capacitor.Plugins||{};
+const Lido=CP.LidoStore, AdMob=CP.AdMob;
+const ADS={rewarded:'ca-app-pub-3940256099942544/5224354917'};
+let cat=[],surveys=[],inst={},tab='home',cur=null,busy={},sv=null,q=0,ans=[];
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let pts=ls.get('pts',0),done=ls.get('done',{}),adToday=ls.get('adToday',{d:'',n:0});
+const DAILY_AD_MAX=5,AD_PTS=10;
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
+function addPts(n){pts+=n;ls.set('pts',pts);render()}
+async function load(f){try{const r=await fetch(RAW+f+'?t='+Date.now());if(r.ok)return await r.json()}catch(e){}try{return await (await fetch(f)).json()}catch(e){return null}}
+async function refreshInst(){if(!Lido)return;try{const r=await Lido.getInstalled({packages:cat.map(a=>a.id)});inst=r.apps||{}}catch(e){}render()}
+function status(a){const v=inst[a.id];if(v===undefined)return'new';return v>=a.versionCode?'ok':'up'}
+function ic(a,c){return `<div class="ic ${c||''}" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${a.emoji}</div>`}
+function btn(a){if(busy[a.id])return `<button class=btn disabled>${busy[a.id]}</button>`;const s=status(a);
+ return s=='new'?`<button class=btn onclick="act(event,'${a.id}')">تثبيت</button>`:s=='ok'?`<button class="btn open" onclick="act(event,'${a.id}')">فتح</button>`:`<button class="btn up" onclick="act(event,'${a.id}')">تحديث</button>`}
+async function act(ev,id){ev.stopPropagation();const a=cat.find(x=>x.id==id),s=status(a);
+ if(!Lido){window.open(a.apk,'_blank');return}
+ if(s=='ok'){try{await Lido.openApp({package:id})}catch(e){toast('مش قادر أفتحها')}return}
+ busy[id]='...';render();
+ try{const r=await Lido.install({url:a.apk,id:id.split('.').pop()});
+  if(r.status=='need_permission')toast('فعّل "السماح من هذا المصدر" وارجع اضغط تثبيت')}
+ catch(e){toast('فشل التحميل، جرّب تاني')}
+ delete busy[id];render();setTimeout(refreshInst,4000)}
+if(Lido)Lido.addListener('progress',e=>{const p=e.total>0?Math.round(e.got*100/e.total):0;const a=cat.find(x=>x.id.split('.').pop()==e.id);if(a){busy[a.id]=p+'%';const b=document.querySelectorAll('.btn:disabled');b.forEach(x=>x.textContent=p+'%')}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInst()});
+function rowApp(a){return `<div class=row onclick="cur='${a.id}';render()">${ic(a)}<div class=m><b>${a.name}</b><small>${a.type} · ${a.tag} · ${a.size}</small></div>${btn(a)}</div>`}
+function home(){const a=cat[0];if(!a)return'<div class=pad>جاري التحميل...</div>';
+ return `<header><div><h1>متجر ليدو</h1><p>ألعاب وتطبيقات وليد الأصلية، مجانية</p></div><div class=pts>⭐ ${pts}</div></header>
+ <h2>مميّز</h2><div class=hero style="background:linear-gradient(135deg,${a.c1},${a.c2})" onclick="cur='${a.id}';render()">${ic(a)}<div style="flex:1"><b style="font-size:18px">${a.name}</b><p style="font-size:12px;opacity:.9;margin:4px 0 10px">${a.desc}</p>${btn(a)}</div></div>
+ <h2>كل الألعاب والتطبيقات</h2>${cat.map(rowApp).join('')}
+ <h2>قريبًا</h2><div class=row style="opacity:.6"><div class=ic style="background:#2a3352">🚐</div><div class=m><b>لعبة جديدة</b><small>هتظهر هنا أول ما تنزل</small></div></div>`}
+function games(){const s=(window._q||'').trim();const l=cat.filter(a=>!s||a.name.includes(s)||a.tag.includes(s));
+ return `<header><h1>الألعاب</h1><div class=pts>⭐ ${pts}</div></header><div class=search>🔍<input id=sq placeholder="ابحث" value="${s}" oninput="window._q=this.value;renderList()"></div><div id=list>${l.map(rowApp).join('')||'<div class=pad>مفيش نتيجة</div>'}</div>`}
+function renderList(){const s=(window._q||'').trim();document.getElementById('list').innerHTML=cat.filter(a=>!s||a.name.includes(s)||a.tag.includes(s)).map(rowApp).join('')}
+function detail(){const x=cat.find(a=>a.id==cur);
+ return `<span class=back onclick="cur=null;render()">→ رجوع</span><div class=pad><div class=top>${ic(x,'big')}<div><h1 style="font-size:22px">${x.name}</h1><small style="color:var(--mut)">${x.type} · ${x.tag}</small><div style="margin-top:10px">${btn(x)}</div></div></div>
+ <div class=st><div><b>${x.version}</b><span>الإصدار</span></div><div><b>${x.size}</b><span>الحجم</span></div><div><b>مجاني</b><span>السعر</span></div></div>
+ <h2 style="padding:8px 0">عن اللعبة</h2><p style="color:#c9cee0;font-size:14px;line-height:1.7">${x.desc}</p>
+ <div class=warn>أول مرة: أندرويد هيطلب تسمح للمتجر بتثبيت التطبيقات (السماح من هذا المصدر). ده طبيعي لأي متجر خارج جوجل بلاي.</div></div>`}
+function earn(){
+ const left=DAILY_AD_MAX-(adToday.d==today()?adToday.n:0);
+ return `<header><div><h1>اكسب نقاط</h1><p>استطلاعات وإعلانات مكافآت</p></div><div class=pts>⭐ ${pts}</div></header>
+ <h2>شاهد إعلان وخد ${AD_PTS} نقاط</h2><div class=card><b>إعلان مكافأة</b><p style="color:var(--mut);font-size:12px;margin:6px 0 12px">باقي النهارده: ${left} من ${DAILY_AD_MAX}</p><button class=btn ${left<=0?'disabled':''} onclick="watchAd()">شاهد الإعلان</button></div>
+ <h2>الاستطلاعات</h2>${surveys.map(s=>`<div class=row><div class=ic style="background:#2a3352">📝</div><div class=m><b>${s.title}</b><small>${s.q.length} أسئلة · ${s.reward} نقطة</small></div>${done[s.id]?'<button class="btn open" disabled>تم</button>':`<button class=btn onclick="startSurvey('${s.id}')">ابدأ</button>`}</div>`).join('')}`}
+async function watchAd(){
+ if(adToday.d!=today())adToday={d:today(),n:0};
+ if(adToday.n>=DAILY_AD_MAX){toast('خلصت حدك اليومي');return}
+ if(!AdMob){toast('الإعلانات بتشتغل على الموبايل بس');return}
+ try{await AdMob.initialize({initializeForTesting:true});
+  AdMob.addListener('onRewardedVideoAdReward',()=>{adToday.n++;ls.set('adToday',adToday);addPts(AD_PTS);toast('+'+AD_PTS+' نقطة')});
+  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:true});await AdMob.showRewardVideoAd()}
+ catch(e){toast('مفيش إعلان متاح دلوقتي')}}
+function startSurvey(id){sv=surveys.find(s=>s.id==id);q=0;ans=[];render()}
+function surveyView(){const Q=sv.q[q];
+ return `<span class=back onclick="sv=null;render()">→ خروج</span><div class=pad><small style="color:var(--mut)">سؤال ${q+1} من ${sv.q.length}</small><div class=bar><i style="width:${q*100/sv.q.length}%"></i></div><h2 style="padding:18px 0 14px">${Q.t}</h2>${Q.o.map((o,i)=>`<button class=opt onclick="pick(${i})">${o}</button>`).join('')}</div>`}
+function pick(i){ans.push(i);if(q+1<sv.q.length){q++;render()}else{done[sv.id]=ans;ls.set('done',done);addPts(sv.reward);toast('+'+sv.reward+' نقطة، شكرًا');sv=null;render()}}
+function me(){
+ return `<header><h1>حسابي</h1></header><div class=card><small style="color:var(--mut)">رصيدك</small><div style="font-size:34px;font-weight:800;color:#ffd166;margin:6px 0">⭐ ${pts}</div><button class=btn disabled>سحب (قريبًا)</button><p style="color:var(--mut);font-size:12px;margin-top:10px;line-height:1.7">السحب هيتفتح لما أرباح الإعلانات تغطي المكافآت. النقاط محفوظة على جهازك دلوقتي.</p></div>
+ <div class=card><b>التحديثات</b><p style="color:var(--mut);font-size:13px;margin-top:6px">${cat.filter(a=>status(a)=='up').length?cat.filter(a=>status(a)=='up').map(a=>a.name).join('، ')+' فيها تحديث':'كل حاجة محدثة'}</p></div>`}
+function render(){const ap=document.getElementById('app');
+ let h;if(sv)h=surveyView();else if(cur)h=detail();else h=tab=='home'?home():tab=='games'?games():tab=='earn'?earn():me();
+ const nv=(k,i,t)=>`<div class="${tab==k&&!sv&&!cur?'on':''}" onclick="tab='${k}';cur=null;sv=null;render()"><i>${i}</i>${t}</div>`;
+ ap.innerHTML=h+`<nav>${nv('home','🏠','الرئيسية')}${nv('games','🎮','الألعاب')}${nv('earn','⭐','اكسب')}${nv('me','👤','حسابي')}</nav>`}
+(async()=>{const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst()})();
+document.addEventListener('backbutton',()=>{});
+</script></body></html>
