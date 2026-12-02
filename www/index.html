@@ -54,11 +54,12 @@ function parseDoc(j){const f=j.fields||{};const sv={};const m=(f.sv&&f.sv.mapVal
  return {pts:iv(f.pts),day:iv(f.day),dayPts:iv(f.dayPts),ads:iv(f.ads),sv}}
 const WK='https://lido-points.walid-adel-ahmed1.workers.dev';
 async function wk(path,opt){const t=await token();if(!t)throw new Error('signin');opt=opt||{};opt.headers={...(opt.headers||{}),Authorization:'Bearer '+t,'Content-Type':'application/json'};return fetch(WK+path,opt)}
-function setDoc(j){doc={pts:j.pts||0,day:dayNum(),dayPts:j.dayPts||0,ads:j.ads||0,sv:{}};(j.sv||[]).forEach(k=>doc.sv[k]=true);pts=doc.pts;done=doc.sv}
+function setDoc(j){doc={pts:j.pts||0,day:dayNum(),dayPts:j.dayPts||0,ads:j.ads||0,sv:{}};(j.sv||[]).forEach(k=>doc.sv[k]=true);doc.lvl=j.lvl||{};doc.wait=j.wait||{};doc.claimed=j.claimed||[];doc.cT=j.claimsToday||0;doc.cMax=j.claimMax||3;doc.miles=j.miles||{50:10,250:100};pts=doc.pts;done=doc.sv}
 async function loadDoc(){if(!sess){doc=null;pts=0;done={};return}
  try{const r=await wk('/me');if(!r.ok)throw new Error('get');setDoc(await r.json())}catch(e){if(e.message!='signin')toast('تعذر الاتصال بالسيرفر')}}
-async function award(delta,svKey,answers){
- try{if(svKey){const r=await wk('/survey',{method:'POST',body:JSON.stringify({id:svKey,answers})});if(r.ok){setDoc(await r.json());render();return true}return false}
+async function award(delta,svKey,answers,claim){
+ try{if(claim){for(let i=0;i<8;i++){const r=await wk('/claim',{method:'POST',body:JSON.stringify(claim)});if(r.ok){setDoc(await r.json());render();return true}if(r.status!=202)return false;await new Promise(z=>setTimeout(z,3000))}return false}
+  if(svKey){const r=await wk('/survey',{method:'POST',body:JSON.stringify({id:svKey,answers})});if(r.ok){setDoc(await r.json());render();return true}return false}
   for(let i=0;i<6;i++){const r=await wk('/ad',{method:'POST'});if(r.ok){setDoc(await r.json());render();return true}
    if(r.status!=202)return false;await new Promise(z=>setTimeout(z,3000))}}catch(e){}
  return false}
@@ -133,16 +134,32 @@ function earn(){
  const same=doc&&doc.day==dayNum(),left=DAILY_AD_MAX-(same?doc.ads:0),dl=150-(same?doc.dayPts:0);
  return `<header><div><h1>اكسب نقاط</h1><p>باقي النهارده: ${Math.max(0,dl)} نقطة</p></div><div class=pts>⭐ ${pts}</div></header>
  <h2>شاهد إعلان وخد ${AD_PTS} نقاط</h2><div class=card><b>إعلان مكافأة</b><p style="color:var(--mut);font-size:12px;margin:6px 0 12px">باقي النهارده: ${left} من ${DAILY_AD_MAX}</p><button class=btn ${left<=0||dl<=0?'disabled':''} onclick="watchAd()">شاهد الإعلان</button></div>
+ ${milesView()}
  <h2>الاستطلاعات</h2>${surveys.map(s=>`<div class=row><div class=ic style="background:#2a3352">📝</div><div class=m><b>${s.title}</b><small>${s.q.length} أسئلة · ${s.reward} نقطة</small></div>${done[s.id]?'<button class="btn open" disabled>تم</button>':`<button class=btn onclick="startSurvey('${s.id}')">ابدأ</button>`}</div>`).join('')}`}
+function milesView(){if(!doc)return'';const GIDS=['com.walidadel.neonpharaoh','com.walidadel.ropeuntangle','com.walidadel.pharaohroll'];const M=doc.miles||{50:10,250:100},ks=Object.keys(M).sort((a,b)=>a-b);
+ const hrs=ms=>Math.max(1,Math.ceil(ms/3600000));
+ const rows=cat.filter(a=>GIDS.indexOf(a.id)>=0).map(a=>{const lv=(doc.lvl||{})[a.id]||0,w=(doc.wait||{})[a.id]||0;
+  const cells=ks.map(m=>{const got=(doc.claimed||[]).indexOf(a.id+':'+m)>=0;let st;
+   if(got)st='<span style="color:var(--ac);font-size:13px">✓ اتستلمت</span>';
+   else if(lv<m)st=`<small style="color:var(--mut)">لحد المرحلة ${m}</small>`;
+   else if(w>0)st=`<small style="color:var(--mut)">بعد ${hrs(w)} ساعة</small>`;
+   else if(doc.cT>=doc.cMax)st='<small style="color:var(--mut)">الحد اليومي</small>';
+   else st=`<button class=btn style="padding:6px 14px;min-width:0;font-size:13px" onclick="watchAd({game:'${a.id}',m:${m}})">استلم</button>`;
+   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06)"><span style="font-size:13px">مرحلة ${m} · +${M[m]} نقطة</span>${st}</div>`}).join('');
+  return `<div class=card style="margin:0 18px 10px"><b>${a.name}</b> <small style="color:var(--mut)">· مرحلتك: ${lv||'—'}</small>${cells}</div>`}).join('');
+ return `<h2>مكافآت المراحل</h2><p style="color:var(--mut);font-size:12px;padding:0 18px 10px;line-height:1.9">العب بنفس حساب جوجل المسجل بيه هنا. لما توصل المرحلة، اضغط استلم وشاهد إعلان مكافأة كامل. السيرفر بيتأكد من جوجل إن الإعلان اتشاف فعلًا قبل ما يحسب المكافأة، فلو التأكيد ماوصلش المكافأة مش بتتضاف. المكافأة بتتفتح بعد 24 ساعة من أول مرة اللعبة تسجّل مرحلتك، وبحد أقصى ${doc.cMax} مكافآت في اليوم. قيمة النقاط بالجنيه بتتحدد وقت ما السحب يتفتح.</p>${rows}`}
 let adBusy=false;
-async function watchAd(){
+async function watchAd(claim){
  if(adBusy)return;if(!AdMob){toast('الإعلانات بتشتغل على الموبايل بس');return}
+ if(!sess){toast('سجّل دخول بجوجل الأول');return}
  adBusy=true;let rewarded=false;
  try{await AdMob.initialize({initializeForTesting:TESTADS});
   const h=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true});
   await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:TESTADS,ssv:{userId:sess.uid}});await AdMob.showRewardVideoAd();
   await new Promise(r=>setTimeout(r,800));try{h.remove()}catch(e){}
-  if(rewarded){const ok=await award(AD_PTS,null);toast(ok?'+'+AD_PTS+' نقطة':'السيرفر رفض (الحد اليومي؟)')}}
+  if(!rewarded){toast('الإعلان ماتمّش كامل')}
+  else if(claim){toast('بنستنى تأكيد الإعلان من جوجل…');const ok=await award(0,null,null,claim);const g=(doc&&doc.miles&&doc.miles[claim.m])||0;toast(ok?'+'+g+' نقطة، اتضافت':'مش قادرين نأكد الإعلان دلوقتي، جرّب تاني بعد شوية')}
+  else{const ok=await award(AD_PTS,null);toast(ok?'+'+AD_PTS+' نقطة':'السيرفر رفض (الحد اليومي؟)')}}
  catch(e){toast('مفيش إعلان متاح دلوقتي')}
  adBusy=false}
 function startSurvey(id){sv=surveys.find(s=>s.id==id);q=0;ans=[];render()}
