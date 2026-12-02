@@ -33,7 +33,7 @@ nav div{text-align:center;flex:1}nav .on{color:var(--ac)}nav i{display:block;fon
 const RAW='https://raw.githubusercontent.com/walidadelahmed1-stack/lido-store/main/www/';
 const CP=window.Capacitor&&window.Capacitor.Plugins||{};
 const Lido=CP.LidoStore, AdMob=CP.AdMob;
-const ADS={rewarded:'ca-app-pub-3940256099942544/5224354917'};
+const ADS={rewarded:'ca-app-pub-5782293160806349/6493859683',banner:'ca-app-pub-5782293160806349/1105801631'},TESTADS=false;
 let cat=[],surveys=[],inst={},tab='home',cur=null,busy={},sv=null,q=0,ans=[];
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 let doc=null,sess=ls.get('sess',null),pts=0,done={};
@@ -115,9 +115,9 @@ let adBusy=false;
 async function watchAd(){
  if(adBusy)return;if(!AdMob){toast('الإعلانات بتشتغل على الموبايل بس');return}
  adBusy=true;let rewarded=false;
- try{await AdMob.initialize({initializeForTesting:true});
+ try{await AdMob.initialize({initializeForTesting:TESTADS});
   const h=await AdMob.addListener('onRewardedVideoAdReward',()=>{rewarded=true});
-  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:true});await AdMob.showRewardVideoAd();
+  await AdMob.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:TESTADS});await AdMob.showRewardVideoAd();
   await new Promise(r=>setTimeout(r,800));try{h.remove()}catch(e){}
   if(rewarded){const ok=await award(AD_PTS,null);toast(ok?'+'+AD_PTS+' نقطة':'السيرفر رفض (الحد اليومي؟)')}}
  catch(e){toast('مفيش إعلان متاح دلوقتي')}
@@ -134,6 +134,7 @@ function render(){const ap=document.getElementById('app');
  let h;if(sv)h=surveyView();else if(cur)h=detail();else h=tab=='home'?home():tab=='games'?games():tab=='earn'?earn():me();
  const nv=(k,i,t)=>`<div class="${tab==k&&!sv&&!cur?'on':''}" onclick="tab='${k}';cur=null;sv=null;render()"><i>${i}</i>${t}</div>`;
  ap.innerHTML=h+`<nav>${nv('home','🏠','الرئيسية')}${nv('games','🎮','الألعاب')}${nv('earn','⭐','اكسب')}${nv('me','👤','حسابي')}</nav>`}
-(async()=>{const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst();loadDoc().then(render)})();
+(async()=>{try{if(AdMob){await AdMob.initialize({initializeForTesting:TESTADS});await AdMob.showBanner({adId:ADS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64,isTesting:TESTADS})}}catch(e){}
+const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst();loadDoc().then(render)})();
 document.addEventListener('backbutton',()=>{});
 </script></body></html>
