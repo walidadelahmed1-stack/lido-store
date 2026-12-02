@@ -24,6 +24,8 @@ import java.io.File;
 public class LidoStorePlugin extends Plugin {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private static final java.util.HashMap<String, Long> DL = new java.util.HashMap<>();
+    private static final java.util.Set<String> CANCELLED = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
 
     @PluginMethod
     public void getInstalled(PluginCall call) {
@@ -87,12 +89,21 @@ public class LidoStorePlugin extends Plugin {
             req.setDestinationUri(Uri.fromFile(out));
             final DownloadManager dm = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
             final long dlId = dm.enqueue(req);
+            DL.put(id, dlId);
+            CANCELLED.remove(id);
             handler.post(new Runnable() {
                 @Override
                 public void run() {
                     DownloadManager.Query q = new DownloadManager.Query().setFilterById(dlId);
                     Cursor c = dm.query(q);
                     boolean done = false;
+                    if (CANCELLED.contains(id)) {
+                        done = true;
+                        JSObject cr = new JSObject();
+                        cr.put("status", "cancelled");
+                        call.resolve(cr);
+                    }
+                    if (done) { if (c != null) c.close(); return; }
                     try {
                         if (c != null && c.moveToFirst()) {
                             int st = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
@@ -130,5 +141,21 @@ public class LidoStorePlugin extends Plugin {
         } catch (Exception e) {
             call.reject("install failed: " + e.getMessage());
         }
+    }
+
+    @PluginMethod
+    public void cancel(PluginCall call) {
+        String id = call.getString("id", "app");
+        CANCELLED.add(id);
+        Long dlId = DL.remove(id);
+        try {
+            if (dlId != null) {
+                DownloadManager dm = (DownloadManager) getContext().getSystemService(Context.DOWNLOAD_SERVICE);
+                if (dm != null) dm.remove(dlId);
+            }
+        } catch (Exception e) {}
+        JSObject r = new JSObject();
+        r.put("status", "cancelled");
+        call.resolve(r);
     }
 }

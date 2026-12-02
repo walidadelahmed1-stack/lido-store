@@ -74,16 +74,18 @@ async function refreshInst(){if(!Lido)return;try{const r=await Lido.getInstalled
 function status(a){const v=inst[a.id];if(v===undefined)return'new';return v>=a.versionCode?'ok':'up'}
 function icFb(el){const a=el.dataset;if(!el.dataset.t){el.dataset.t='1';el.src=RAW+a.ic;return}const d=document.createElement('span');d.textContent=a.em;d.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:100%';el.parentNode.style.background='linear-gradient(135deg,'+a.c1+','+a.c2+')';el.replaceWith(d)}
 function ic(a,c){const inner=a.icon?`<img src="${/^http/.test(a.icon)?a.icon:a.icon}" data-ic="${a.icon}" data-em="${a.emoji||'🎮'}" data-c1="${a.c1||'#333'}" data-c2="${a.c2||'#555'}" style="width:100%;height:100%;border-radius:inherit;object-fit:cover" onerror="icFb(this)">`:(a.emoji||'🎮');return `<div class="ic ${c||''}" style="background:${a.icon?'transparent':`linear-gradient(135deg,${a.c1},${a.c2})`}">${inner}</div>`}
-function btn(a){if(busy[a.id])return `<button class=btn disabled>${busy[a.id]}</button>`;const s=status(a);
+function btn(a){if(busy[a.id])return `<button class=btn disabled>${busy[a.id]}</button><button class="btn up" style="margin-top:8px" onclick="cancelDl(event,'${a.id}')">إلغاء</button>`;const s=status(a);
  return s=='new'?`<button class=btn onclick="act(event,'${a.id}')">تثبيت</button>`:s=='ok'?`<button class="btn open" onclick="act(event,'${a.id}')">فتح</button>`:`<button class="btn up" onclick="act(event,'${a.id}')">تحديث</button>`}
 async function act(ev,id){ev.stopPropagation();const a=cat.find(x=>x.id==id),s=status(a);
  if(!Lido){window.open(a.apk,'_blank');return}
  if(s=='ok'){try{await Lido.openApp({package:id})}catch(e){toast('مش قادر أفتحها')}return}
  busy[id]='...';render();
  try{const r=await Lido.install({url:a.apk,id:id.split('.').pop()});
-  if(r.status=='need_permission')toast('فعّل "السماح من هذا المصدر" وارجع اضغط تثبيت')}
+  if(r.status=='need_permission')toast('فعّل "السماح من هذا المصدر" وارجع اضغط تثبيت')
+  if(r.status=='cancelled'){delete busy[id];render();return}}
  catch(e){toast('فشل التحميل، جرّب تاني')}
  delete busy[id];render();setTimeout(refreshInst,4000)}
+async function cancelDl(ev,id){ev.stopPropagation();try{await Lido.cancel({id:id.split('.').pop()})}catch(e){}delete busy[id];render();toast('اتلغى التحميل')}
 if(Lido)Lido.addListener('progress',e=>{const p=e.total>0?Math.round(e.got*100/e.total):0;const a=cat.find(x=>x.id.split('.').pop()==e.id);if(a){busy[a.id]=p+'%';const b=document.querySelectorAll('.btn:disabled');b.forEach(x=>x.textContent=p+'%')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshInst()});
 function rowApp(a){return `<div class=row onclick="cur='${a.id}';render()">${ic(a)}<div class=m><b>${a.name}</b><small>${a.type} · ${a.tag} · ${a.size}</small></div>${btn(a)}</div>`}
