@@ -1,5 +1,51 @@
-{"store":"متجر ليدو","updated":"2026-12-02","apps":[
-{"id":"com.walidadel.neonpharaoh","name":"فرعون النيون","type":"لعبة","tag":"ماتش-3","emoji":"🔮","c1":"#7c3aed","c2":"#06b6d4","version":"1.0.16","versionCode":16,"size":"~15 MB","desc":"لعبة ماتش-3 بطابع فرعوني نيون، مستويات لا تنتهي ومتجر داخلي.","apk":"https://github.com/walidadelahmed1-stack/neon-pharaoh-download/releases/download/apk-latest/NeonPharaohMatch.apk"},
-{"id":"com.walidadel.ropeuntangle","name":"فك تشابك الحبال","type":"لعبة","tag":"ألغاز","emoji":"🧵","c1":"#ec4899","c2":"#f59e0b","version":"1.2","versionCode":3,"size":"~15 MB","desc":"فك الحبال المتشابكة بدون ما تتقاطع. مستويات كتير وصعوبة بتزيد.","apk":"https://github.com/walidadelahmed1-stack/rope-untangle-download/releases/download/V1/RopeUntangle.apk"},
-{"id":"com.walidadel.pharaohroll","name":"الكورة الفرعونية","type":"لعبة","tag":"3D","emoji":"🏺","c1":"#d97706","c2":"#b45309","version":"1.0.9","versionCode":9,"size":"~15 MB","desc":"كورة بتتدحرج على مسارات خشب ملفوفة وسط الأهرامات. اسحب واتحكم.","apk":"https://github.com/walidadelahmed1-stack/pharaoh-roll/releases/download/apk-latest/PharaohRoll.apk"}
-]}
+{
+ "store": "متجر ليدو",
+ "updated": "2026-12-02",
+ "apps": [
+  {
+   "id": "com.walidadel.neonpharaoh",
+   "name": "فرعون النيون",
+   "type": "لعبة",
+   "tag": "ماتش-3",
+   "emoji": "🔮",
+   "c1": "#7c3aed",
+   "c2": "#06b6d4",
+   "version": "1.0.16",
+   "versionCode": 16,
+   "size": "~15 MB",
+   "desc": "لعبة ماتش-3 بطابع فرعوني نيون، مستويات لا تنتهي ومتجر داخلي.",
+   "apk": "https://github.com/walidadelahmed1-stack/neon-pharaoh-download/releases/download/apk-latest/NeonPharaohMatch.apk",
+   "icon": "icons/com.walidadel.neonpharaoh.png"
+  },
+  {
+   "id": "com.walidadel.ropeuntangle",
+   "name": "فك تشابك الحبال",
+   "type": "لعبة",
+   "tag": "ألغاز",
+   "emoji": "🧵",
+   "c1": "#ec4899",
+   "c2": "#f59e0b",
+   "version": "1.2",
+   "versionCode": 3,
+   "size": "~15 MB",
+   "desc": "فك الحبال المتشابكة بدون ما تتقاطع. مستويات كتير وصعوبة بتزيد.",
+   "apk": "https://github.com/walidadelahmed1-stack/rope-untangle-download/releases/download/V1/RopeUntangle.apk",
+   "icon": "icons/com.walidadel.ropeuntangle.png"
+  },
+  {
+   "id": "com.walidadel.pharaohroll",
+   "name": "الكورة الفرعونية",
+   "type": "لعبة",
+   "tag": "3D",
+   "emoji": "🏺",
+   "c1": "#d97706",
+   "c2": "#b45309",
+   "version": "1.0.9",
+   "versionCode": 9,
+   "size": "~15 MB",
+   "desc": "كورة بتتدحرج على مسارات خشب ملفوفة وسط الأهرامات. اسحب واتحكم.",
+   "apk": "https://github.com/walidadelahmed1-stack/pharaoh-roll/releases/download/apk-latest/PharaohRoll.apk",
+   "icon": "icons/com.walidadel.pharaohroll.png"
+  }
+ ]
+}

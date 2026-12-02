@@ -77,7 +77,8 @@ async function signOut(){try{if(FA)await FA.signOut()}catch(e){}sess=null;ls.set
 async function load(f){try{const r=await fetch(RAW+f+'?t='+Date.now());if(r.ok)return await r.json()}catch(e){}try{return await (await fetch(f)).json()}catch(e){return null}}
 async function refreshInst(){if(!Lido)return;try{const r=await Lido.getInstalled({packages:cat.map(a=>a.id)});inst=r.apps||{}}catch(e){}render()}
 function status(a){const v=inst[a.id];if(v===undefined)return'new';return v>=a.versionCode?'ok':'up'}
-function ic(a,c){return `<div class="ic ${c||''}" style="background:linear-gradient(135deg,${a.c1},${a.c2})">${a.emoji}</div>`}
+function icFb(el){const a=el.dataset;if(!el.dataset.t){el.dataset.t='1';el.src=RAW+a.ic;return}const d=document.createElement('span');d.textContent=a.em;d.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;height:100%';el.parentNode.style.background='linear-gradient(135deg,'+a.c1+','+a.c2+')';el.replaceWith(d)}
+function ic(a,c){const inner=a.icon?`<img src="${/^http/.test(a.icon)?a.icon:a.icon}" data-ic="${a.icon}" data-em="${a.emoji||'🎮'}" data-c1="${a.c1||'#333'}" data-c2="${a.c2||'#555'}" style="width:100%;height:100%;border-radius:inherit;object-fit:cover" onerror="icFb(this)">`:(a.emoji||'🎮');return `<div class="ic ${c||''}" style="background:${a.icon?'transparent':`linear-gradient(135deg,${a.c1},${a.c2})`}">${inner}</div>`}
 function btn(a){if(busy[a.id])return `<button class=btn disabled>${busy[a.id]}</button>`;const s=status(a);
  return s=='new'?`<button class=btn onclick="act(event,'${a.id}')">تثبيت</button>`:s=='ok'?`<button class="btn open" onclick="act(event,'${a.id}')">فتح</button>`:`<button class="btn up" onclick="act(event,'${a.id}')">تحديث</button>`}
 async function act(ev,id){ev.stopPropagation();const a=cat.find(x=>x.id==id),s=status(a);
