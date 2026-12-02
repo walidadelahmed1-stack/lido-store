@@ -15,7 +15,22 @@
    "size": "~15 MB",
    "desc": "لعبة ماتش-3 بطابع فرعوني نيون، مستويات لا تنتهي ومتجر داخلي.",
    "apk": "https://github.com/walidadelahmed1-stack/neon-pharaoh-download/releases/download/apk-latest/NeonPharaohMatch.apk",
-   "icon": "icons/com.walidadel.neonpharaoh.png"
+   "icon": "icons/com.walidadel.neonpharaoh.png",
+   "cat2": "ألعاب · ألغاز",
+   "about": "فرعون النيون لعبة ماتش-3 بطابع مصري قديم وألوان نيون مضيئة. طابق العناصر المتشابهة عشان تكمّل المراحل، والمراحل بتصعب بالتدريج ومفيش نهاية ليها.\n\nفيها متجر داخلي بتشتري منه عناصر بالعملات اللي بتكسبها وانت بتلعب، ومتحسّنة عشان تشتغل حتى على الموبايلات الضعيفة. تقدر تسجّل بحساب جوجل وتحفظ تقدمك على حسابك.",
+   "news": [
+    "وضع خفيف للموبايلات الضعيفة",
+    "تقدمك بيتحفظ على حساب جوجل"
+   ],
+   "ads": true,
+   "cloud": true,
+   "age": "للجميع",
+   "shots": [
+    "shots/com.walidadel.neonpharaoh/1.jpg",
+    "shots/com.walidadel.neonpharaoh/2.jpg",
+    "shots/com.walidadel.neonpharaoh/3.jpg"
+   ],
+   "dev": "وليد عادل"
   },
   {
    "id": "com.walidadel.ropeuntangle",
@@ -30,7 +45,22 @@
    "size": "~15 MB",
    "desc": "فك الحبال المتشابكة بدون ما تتقاطع. مستويات كتير وصعوبة بتزيد.",
    "apk": "https://github.com/walidadelahmed1-stack/rope-untangle-download/releases/download/V1/RopeUntangle.apk",
-   "icon": "icons/com.walidadel.ropeuntangle.png"
+   "icon": "icons/com.walidadel.ropeuntangle.png",
+   "cat2": "ألعاب · ألغاز",
+   "about": "فك تشابك الحبال لعبة تفكير هادية: مهمتك تحرّك النقط وتفك الحبال المتشابكة لحد ما مفيش حبل يقطع التاني. بتبدأ بمستويات سهلة وبعدين بتصعب، ومناسبة لكل الأعمار.\n\nبتصميم ليلي بألوان نيون، وتقدر تسجّل بحساب جوجل عشان تحفظ تقدمك وتلاقيه لو غيّرت موبايلك.",
+   "news": [
+    "تصميم ليلي بألوان نيون",
+    "حفظ التقدم بحساب جوجل"
+   ],
+   "ads": true,
+   "cloud": true,
+   "age": "للجميع",
+   "shots": [
+    "shots/com.walidadel.ropeuntangle/1.jpg",
+    "shots/com.walidadel.ropeuntangle/2.jpg",
+    "shots/com.walidadel.ropeuntangle/3.jpg"
+   ],
+   "dev": "وليد عادل"
   },
   {
    "id": "com.walidadel.pharaohroll",
@@ -45,7 +75,25 @@
    "size": "~15 MB",
    "desc": "كورة بتتدحرج على مسارات خشب ملفوفة وسط الأهرامات. اسحب واتحكم.",
    "apk": "https://github.com/walidadelahmed1-stack/pharaoh-roll/releases/download/apk-latest/PharaohRoll.apk",
-   "icon": "icons/com.walidadel.pharaohroll.png"
+   "icon": "icons/com.walidadel.pharaohroll.png",
+   "cat2": "ألعاب · أكشن",
+   "about": "الكورة الفرعونية لعبة ثلاثية الأبعاد: بتتحكم في كورة بتتدحرج على مسارات خشب ملفوفة وسط الصحراء والأهرامات والمعابد. اسحب صباعك عشان تحرّك الكورة وتتفادى الفراغات وتجمع العملات.\n\nفيها 20 مرحلة مصممة بإيدينا، وبعدها مراحل جديدة بتتولّد وبتصعب أكتر. متجر داخلي بالعملات اللي بتكسبها (كور وآثار) من غير أي دفع بفلوس حقيقية، وحفظ التقدم بحساب جوجل.",
+   "news": [
+    "20 مرحلة + مراحل لا تنتهي",
+    "متجر الكور والآثار بالعملات",
+    "حفظ التقدم بحساب جوجل"
+   ],
+   "ads": true,
+   "cloud": true,
+   "age": "للجميع",
+   "shots": [
+    "shots/com.walidadel.pharaohroll/1.jpg",
+    "shots/com.walidadel.pharaohroll/2.jpg",
+    "shots/com.walidadel.pharaohroll/3.jpg",
+    "shots/com.walidadel.pharaohroll/4.jpg",
+    "shots/com.walidadel.pharaohroll/5.jpg"
+   ],
+   "dev": "وليد عادل"
   }
  ]
 }

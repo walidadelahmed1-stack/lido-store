@@ -20,7 +20,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#121830;display:flex;justi
 nav div{text-align:center;flex:1}nav .on{color:var(--ac)}nav i{display:block;font-style:normal;font-size:20px}
 .pad{padding:18px}.top{display:flex;gap:16px;align-items:center}.big{width:92px;height:92px;font-size:46px;border-radius:22px}
 .st{display:flex;justify-content:space-around;margin:18px 0;background:var(--card);border-radius:16px;padding:12px;text-align:center}
-.st span{font-size:12px;color:var(--mut);display:block}.st b{font-size:15px}
+.bigbtn .btn{width:100%;padding:12px;font-size:16px}.st span{font-size:12px;color:var(--mut);display:block}.st b{font-size:15px}
 .warn{background:#2a2410;border:1px solid #6b5a14;color:#f7d774;padding:10px 12px;border-radius:12px;font-size:12px;margin-top:12px;line-height:1.6}
 .bar{height:6px;background:#2a3352;border-radius:3px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0}
 .opt{display:block;width:100%;text-align:right;background:var(--card);border:2px solid transparent;color:#fff;font:inherit;padding:14px;border-radius:14px;margin-bottom:10px}
@@ -95,11 +95,37 @@ function home(){const a=cat[0];if(!a)return'<div class=pad>جاري التحمي
 function games(){const s=(window._q||'').trim();const l=cat.filter(a=>!s||a.name.includes(s)||a.tag.includes(s));
  return `<header><h1>الألعاب</h1><div class=pts>⭐ ${pts}</div></header><div class=search>🔍<input id=sq placeholder="ابحث" value="${s}" oninput="window._q=this.value;renderList()"></div><div id=list>${l.map(rowApp).join('')||'<div class=pad>مفيش نتيجة</div>'}</div>`}
 function renderList(){const s=(window._q||'').trim();document.getElementById('list').innerHTML=cat.filter(a=>!s||a.name.includes(s)||a.tag.includes(s)).map(rowApp).join('')}
-function detail(){const x=cat.find(a=>a.id==cur);
- return `<span class=back onclick="cur=null;render()">→ رجوع</span><div class=pad><div class=top>${ic(x,'big')}<div><h1 style="font-size:22px">${x.name}</h1><small style="color:var(--mut)">${x.type} · ${x.tag}</small><div style="margin-top:10px">${btn(x)}</div></div></div>
- <div class=st><div><b>${x.version}</b><span>الإصدار</span></div><div><b>${x.size}</b><span>الحجم</span></div><div><b>مجاني</b><span>السعر</span></div></div>
- <h2 style="padding:8px 0">عن اللعبة</h2><p style="color:#c9cee0;font-size:14px;line-height:1.7">${x.desc}</p>
- <div class=warn>أول مرة: أندرويد هيطلب تسمح للمتجر بتثبيت التطبيقات (السماح من هذا المصدر). ده طبيعي لأي متجر خارج جوجل بلاي.</div></div>`}
+const ghm=u=>{const m=/github\.com\/([^\/]+)\/([^\/]+)\/releases\/download\/([^\/]+)\/([^\/?#]+)/.exec(u||'');return m?{o:m[1],r:m[2],t:m[3],f:decodeURIComponent(m[4])}:null};
+let stats=ls.get('stats',{}),statsAt=ls.get('statsAt',0);
+const mb=n=>(n/1048576).toFixed(1)+' MB';
+const dt=s=>{try{return new Date(s).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})}catch(e){return ''}};
+async function loadStats(){const fresh=Date.now()-statsAt<1800000;if(fresh&&cat.every(a=>stats[a.id]))return;
+ await Promise.all(cat.map(async a=>{const g=ghm(a.apk);if(!g)return;try{const r=await fetch('https://api.github.com/repos/'+g.o+'/'+g.r+'/releases/tags/'+encodeURIComponent(g.t));if(!r.ok)return;const j=await r.json();
+  const as=j.assets||[],m=as.find(x=>x.name==g.f)||as[0];if(!m)return;
+  stats[a.id]={dl:as.reduce((n,x)=>n+(x.download_count||0),0),size:m.size,upd:m.updated_at||j.published_at,pub:j.published_at}}catch(e){}}));
+ ls.set('stats',stats);ls.set('statsAt',Date.now())}
+const shotSrc=p=>/^http/.test(p)?p:p;
+function shotErr(i){const p=i.getAttribute('data-p');if(!i.dataset.f&&!/^http/.test(p)){i.dataset.f=1;i.src=RAW+p}}
+function openShot(id,i){const x=cat.find(a=>a.id==id);const o=document.createElement('div');o.id='shotview';o.style.cssText='position:fixed;inset:0;background:#000e;z-index:20;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;direction:ltr;align-items:center';
+ o.innerHTML=x.shots.map(p=>`<img src="${shotSrc(p)}" data-p="${p}" onerror="shotErr(this)" style="flex:none;width:100%;max-height:100%;object-fit:contain;scroll-snap-align:center">`).join('')+'<div style="position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;font-size:28px;color:#fff" onclick="document.getElementById(\'shotview\').remove()">✕</div>';
+ o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o);setTimeout(()=>{o.scrollLeft=i*o.clientWidth},30)}
+window.moreAbout=false;
+function detail(){const x=cat.find(a=>a.id==cur),S=stats[x.id]||{};
+ const dl=S.dl!=null?S.dl:'—',size=S.size?mb(S.size):(x.size||'—'),upd=S.upd?dt(S.upd):(cat.updated?'':''),paras=(x.about||x.desc||'').split('\n\n');
+ const short=paras[0],longer=paras.slice(1).join('<br><br>');
+ const others=cat.filter(a=>a.id!=x.id);
+ const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #232b45;font-size:13px"><span style="color:var(--mut)">${k}</span><b style="font-weight:600;text-align:left;word-break:break-all">${v}</b></div>`;
+ return `<span class=back onclick="cur=null;render()">→ رجوع</span><div class=pad style="padding-top:4px"><div class=top>${ic(x,'big')}<div><h1 style="font-size:22px">${x.name}</h1><small style="color:var(--ac);font-weight:700">${x.dev||'ليدو'}</small><br><small style="color:var(--mut)">${x.cat2||(x.type+' · '+x.tag)}</small></div></div>
+ <div class=st style="margin:16px 0"><div><b>${dl}</b><span>تحميلات</span></div><div><b>${size}</b><span>الحجم</span></div><div><b>${x.age||'للجميع'}</b><span>التصنيف العمري</span></div><div><b>${x.version}</b><span>الإصدار</span></div></div>
+ <div style="margin:4px 0 16px" class=bigbtn>${btn(x)}</div>
+ ${x.shots&&x.shots.length?`<div style="display:flex;gap:10px;overflow-x:auto;padding:2px 0 14px;margin:0 -18px;padding-inline:18px;scroll-snap-type:x proximity">${x.shots.map((p,i)=>`<img src="${shotSrc(p)}" data-p="${p}" onerror="shotErr(this)" onclick="openShot('${x.id}',${i})" style="height:260px;border-radius:14px;flex:none;background:var(--card);scroll-snap-align:start">`).join('')}</div>`:''}
+ <h2 style="padding:8px 0">عن اللعبة</h2><p style="color:#c9cee0;font-size:14px;line-height:1.8">${short}${window.moreAbout&&longer?'<br><br>'+longer:''}</p>
+ ${longer?`<span class=back style="padding:8px 0" onclick="window.moreAbout=!window.moreAbout;render()">${window.moreAbout?'أقل ▲':'المزيد ▼'}</span>`:''}
+ ${x.news&&x.news.length?`<h2 style="padding:14px 0 6px">الجديد في الإصدار ${x.version}</h2><ul style="color:#c9cee0;font-size:13px;line-height:1.9;padding-inline-start:20px">${x.news.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}
+ <h2 style="padding:14px 0 4px">معلومات اللعبة</h2><div>${row('الإصدار',x.version)}${upd?row('آخر تحديث',upd):''}${row('الحجم',size)}${row('التحميلات',dl)}${row('الفئة',x.cat2||x.tag)}${row('المطوّر',x.dev||'ليدو')}${row('اسم الحزمة','<span dir=ltr>'+x.id+'</span>')}${row('السعر','مجاني')}</div>
+ <h2 style="padding:16px 0 6px">أمان البيانات</h2><div class=card style="margin:0;font-size:13px;line-height:1.9;color:#c9cee0">${x.cloud?'☁️ تسجيل الدخول بحساب جوجل اختياري، وبيحفظ تقدمك على حسابك.<br>':''}${x.ads?'📢 اللعبة بتعرض إعلانات بسيطة لدعم التطوير.<br>':''}💳 مفيش أي دفع بفلوس حقيقية.</div>
+ ${others.length?`<h2 style="padding:16px 0 6px">ألعاب تانية من المطوّر</h2>${others.map(a=>`<div class=row style="margin:0 0 10px" onclick="cur='${a.id}';window.moreAbout=false;scrollTo(0,0);render()">${ic(a)}<div class=m><b>${a.name}</b><small>${a.cat2||a.tag}</small></div></div>`).join('')}`:''}
+ <div class=warn>أول مرة: أندرويد هيطلب تسمح للمتجر بتثبيت التطبيقات (السماح من هذا المصدر). ده طبيعي لأي متجر خارج جوجل بلاي. الأرقام (التحميلات والحجم والتاريخ) جاية من صفحة الإصدار الرسمية على GitHub.</div></div>`}
 function earn(){
  if(!sess)return `<header><div><h1>اكسب نقاط</h1><p>استطلاعات وإعلانات مكافآت</p></div></header><div class=card><b>سجّل دخول بجوجل</b><p style="color:var(--mut);font-size:13px;margin:8px 0 14px;line-height:1.7">النقاط بتتحفظ على السيرفر على حسابك، وكل حساب له حد يومي. من غير حساب مفيش نقاط.</p><button class=btn onclick="signIn()">دخول بجوجل</button></div>`;
  const same=doc&&doc.day==dayNum(),left=DAILY_AD_MAX-(same?doc.ads:0),dl=150-(same?doc.dayPts:0);
@@ -130,6 +156,6 @@ function render(){const ap=document.getElementById('app');
  const nv=(k,i,t)=>`<div class="${tab==k&&!sv&&!cur?'on':''}" onclick="tab='${k}';cur=null;sv=null;render()"><i>${i}</i>${t}</div>`;
  ap.innerHTML=h+`<nav>${nv('home','🏠','الرئيسية')}${nv('games','🎮','الألعاب')}${nv('earn','⭐','اكسب')}${nv('me','👤','حسابي')}</nav>`}
 (async()=>{try{if(AdMob){await AdMob.initialize({initializeForTesting:TESTADS});await AdMob.showBanner({adId:ADS.banner,adSize:'ADAPTIVE_BANNER',position:'BOTTOM_CENTER',margin:64,isTesting:TESTADS})}}catch(e){}
-const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst();loadDoc().then(render)})();
+const c=await load('catalog.json');const s=await load('surveys.json');cat=c?c.apps:[];surveys=s?s.surveys:[];render();refreshInst();loadStats().then(()=>{if(cur)render()});loadDoc().then(render)})();
 document.addEventListener('backbutton',()=>{});
 </script></body></html>
