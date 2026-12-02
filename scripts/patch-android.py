@@ -77,7 +77,7 @@ android {
 }
 '''
 if 'androidx.work:work-runtime' not in g:
-    g += "\n\ndependencies {\n    implementation 'androidx.work:work-runtime:2.9.1'\n}\n"
+    g += "\n\ndependencies {\n    implementation 'androidx.work:work-runtime:2.9.1'\n    implementation 'com.google.guava:listenablefuture:1.0'\n}\n"
 vc = os.environ.get('GITHUB_RUN_NUMBER', '1')
 g = re.sub(r'versionCode \d+', 'versionCode ' + vc, g)
 g = re.sub(r'versionName "[^"]*"', 'versionName "1.0.' + vc + '"', g)
