@@ -1,0 +1,63 @@
+name: Build Lido Store DIAG APK
+on:
+  workflow_dispatch:
+concurrency:
+  group: lido-diag
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Switch package id
+        run: |
+          sed -i 's/com\.walidadel\.lidostore/com.walidadel.lidostore2/g' capacitor.config.json google-services.json
+      - name: Create Android project
+        run: npx cap add android
+      - name: Patch Android project
+        env:
+          LIDO_APP_ID: com.walidadel.lidostore2
+          LIDO_KEYSTORE_B64: ${{ secrets.LIDO_KEYSTORE_B64 }}
+          LIDO_KEY_PASS: ${{ secrets.LIDO_KEY_PASS }}
+        run: |
+          pip install pillow
+          python3 scripts/patch-android.py
+      - name: Sync web files
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: ./android
+        env:
+          LIDO_KEY_PASS: ${{ secrets.LIDO_KEY_PASS }}
+        run: |
+          export LIDO_KEY_PASS=$(printf '%s' "$LIDO_KEY_PASS" | tr -d '\r\n')
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Rename and verify
+        run: |
+          mkdir -p out
+          APK=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          cp "$APK" out/LidoStoreDiag.apk
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | tail -1)
+          $AS verify --print-certs out/LidoStoreDiag.apk | head -5
+          $AAPT dump badging out/LidoStoreDiag.apk | grep -E "^package:"
+      - name: Publish diag release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-diag
+          name: "Lido Store DIAG"
+          body: "diagnostic build, different package id"
+          files: out/LidoStoreDiag.apk
+          overwrite_files: true
+          make_latest: false
