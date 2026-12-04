@@ -27,11 +27,14 @@ shutil.copy('native/file_paths.xml', app + '/src/main/res/xml/lido_file_paths.xm
 # manifest
 mp = app + '/src/main/AndroidManifest.xml'
 m = open(mp, encoding='utf-8').read()
-perms = ['android.permission.REQUEST_INSTALL_PACKAGES', 'android.permission.QUERY_ALL_PACKAGES',
-         'com.google.android.gms.permission.AD_ID', 'android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS']
+perms = ['com.google.android.gms.permission.AD_ID', 'android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS']
 for p in perms:
     if p not in m:
         m = m.replace('</manifest>', '    <uses-permission android:name="%s" />\n</manifest>' % p)
+# only the store's own apps may be queried (no QUERY_ALL_PACKAGES)
+if '<queries>' not in m:
+    pk = ''.join('<package android:name="%s"/>' % p for p in ['com.walidadel.neonpharaoh', 'com.walidadel.ropeuntangle', 'com.walidadel.pharaohroll', 'com.walidadel.salati'])
+    m = m.replace('</manifest>', '    <queries>' + pk + '</queries>\n</manifest>')
 add = '''<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/lido_file_paths" />
@@ -83,3 +86,4 @@ g = re.sub(r'versionCode \d+', 'versionCode ' + vc, g)
 g = re.sub(r'versionName "[^"]*"', 'versionName "1.0.' + vc + '"', g)
 open(gp, 'w', encoding='utf-8').write(g)
 print('patched, build', vc)
+
