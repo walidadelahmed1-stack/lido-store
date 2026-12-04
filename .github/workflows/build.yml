@@ -40,10 +40,14 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install --legacy-peer-deps
+      - name: Switch package id
+        run: |
+          sed -i 's/com\.walidadel\.lidostore/com.walidadel.lidostore2/g' capacitor.config.json google-services.json
       - name: Create Android project
         run: npx cap add android
       - name: Patch Android project
         env:
+          LIDO_APP_ID: com.walidadel.lidostore2
           LIDO_KEYSTORE_B64: ${{ secrets.LIDO_KEYSTORE_B64 }}
           LIDO_KEY_PASS: ${{ secrets.LIDO_KEY_PASS }}
         run: |
@@ -83,3 +87,4 @@ jobs:
           files: out/LidoStore.apk
           overwrite_files: true
           make_latest: true
+
