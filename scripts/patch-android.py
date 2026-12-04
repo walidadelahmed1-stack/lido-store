@@ -36,11 +36,8 @@ if '<queries>' not in m:
     pk = ''.join('<package android:name="%s"/>' % p for p in ['com.walidadel.neonpharaoh', 'com.walidadel.ropeuntangle', 'com.walidadel.pharaohroll', 'com.walidadel.salati'])
     m = m.replace('</manifest>', '    <queries>' + pk + '</queries>\n</manifest>')
 add = '''<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>
-        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true">
-            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/lido_file_paths" />
-        </provider>
     </application>''' % cfg['appId']
-if 'lido_file_paths' not in m:
+if 'com.google.android.gms.ads.APPLICATION_ID' not in m:
     m = m.replace('</application>', add, 1)
 open(mp, 'w', encoding='utf-8').write(m)
 
