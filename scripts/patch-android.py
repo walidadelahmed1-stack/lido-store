@@ -72,6 +72,9 @@ android {
             storePassword System.getenv('LIDO_KEY_PASS')
             keyAlias 'lido'
             keyPassword System.getenv('LIDO_KEY_PASS')
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
         }
     }
     buildTypes {
