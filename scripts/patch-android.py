@@ -3,7 +3,8 @@ import base64, json, os, re, shutil
 from PIL import Image, ImageDraw
 
 app = 'android/app'
-pkgdir = app + '/src/main/java/com/walidadel/lidostore'
+APPID = os.environ.get('LIDO_APP_ID', 'com.walidadel.lidostore')
+pkgdir = app + '/src/main/java/' + APPID.replace('.', '/')
 cfg = json.load(open('admob.json'))
 cfg = cfg['live'] if cfg.get('mode') == 'live' else cfg['test']
 
@@ -15,6 +16,10 @@ for f in os.listdir(pkgdir):
 shutil.copy('native/LidoStorePlugin.java', pkgdir + '/LidoStorePlugin.java')
 shutil.copy('native/MainActivity.java', pkgdir + '/MainActivity.java')
 shutil.copy('native/UpdateWorker.java', pkgdir + '/UpdateWorker.java')
+for _f in ('LidoStorePlugin', 'MainActivity', 'UpdateWorker'):
+    _p = pkgdir + '/' + _f + '.java'
+    _t = open(_p, encoding='utf-8').read().replace('package com.walidadel.lidostore;', 'package ' + APPID + ';')
+    open(_p, 'w', encoding='utf-8').write(_t)
 shutil.copy('google-services.json', app + '/google-services.json')
 vp = 'android/variables.gradle'
 v = open(vp).read()
