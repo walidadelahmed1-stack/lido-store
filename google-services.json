@@ -7,17 +7,259 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:626485862117:android:650d97742b6b1758347e0c",
-        "android_client_info": { "package_name": "com.walidadel.lidostore" }
+        "mobilesdk_app_id": "1:626485862117:android:585c389aea234a85347e0c",
+        "android_client_info": {
+          "package_name": "com.generatorwires.puzzle.apk"
+        }
       },
       "oauth_client": [
-        { "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com", "client_type": 3 }
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
       ],
-      "api_key": [ { "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA" } ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
-            { "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com", "client_type": 3 }
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:882d2752679b43a7347e0c",
+        "android_client_info": {
+          "package_name": "com.htmltoapk.untanglingthethreads"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:650d97742b6b1758347e0c",
+        "android_client_info": {
+          "package_name": "com.walidadel.lidostore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-nfu92dt1h0k8o47k5shvd9d0mreqsqgp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.lidostore",
+            "certificate_hash": "ab9186fe27308f74408984d7c89ca1ca51eb543c"
+          }
+        },
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:399f636c54823aa6347e0c",
+        "android_client_info": {
+          "package_name": "com.walidadel.lidostore2"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-13rc693rc4ibp6bmh2fbf78rkbk867iq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.lidostore2",
+            "certificate_hash": "ab9186fe27308f74408984d7c89ca1ca51eb543c"
+          }
+        },
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:5761db9523907f2a347e0c",
+        "android_client_info": {
+          "package_name": "com.walidadel.neonpharaoh"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-pkn6b54af14ntgusovpqh987r3f6fmjc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.neonpharaoh",
+            "certificate_hash": "043b440a9ca690e88b9c5f0105d0336beb8c5368"
+          }
+        },
+        {
+          "client_id": "626485862117-vjugn6v7vhss67o8prhf25p6b01dq71d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.neonpharaoh",
+            "certificate_hash": "a6a63a65d752e2223824845e6053fda55f2a0c14"
+          }
+        },
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:664ba4d10de22d6e347e0c",
+        "android_client_info": {
+          "package_name": "com.walidadel.pharaohroll"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-6e51trq2o9uc7pvludqljscjsl50e0v5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.pharaohroll",
+            "certificate_hash": "d52df8305242fb0343906fe87171d5f4cb7a136a"
+          }
+        },
+        {
+          "client_id": "626485862117-tq2u57lrqrf8gc0blrggae65vp3rajkj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.pharaohroll",
+            "certificate_hash": "6291c0a43ee47da59ac9929af6587afee910a96a"
+          }
+        },
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:626485862117:android:14a6dcccf80dd67f347e0c",
+        "android_client_info": {
+          "package_name": "com.walidadel.ropeuntangle"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "626485862117-qvpv4a3gn8sqq6lfv7m4ihc6oi6b0ks5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.walidadel.ropeuntangle",
+            "certificate_hash": "7df2a44ab8915d3c0f8229f4683a2d9dc8077923"
+          }
+        },
+        {
+          "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDO8ylsIRpvE74Jbf6eY3wKWtjtASjmbrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "626485862117-lad4e06r2e88bmfrfnr14e7b16ueuelr.apps.googleusercontent.com",
+              "client_type": 3
+            }
           ]
         }
       }
