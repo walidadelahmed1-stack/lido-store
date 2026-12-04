@@ -3,7 +3,7 @@ import base64, json, os, re, shutil
 from PIL import Image, ImageDraw
 
 app = 'android/app'
-APPID = os.environ.get('LIDO_APP_ID', 'com.walidadel.lidostore')
+APPID = os.environ.get('LIDO_APP_ID', 'com.walidadel.lidostore2')
 pkgdir = app + '/src/main/java/' + APPID.replace('.', '/')
 cfg = json.load(open('admob.json'))
 cfg = cfg['live'] if cfg.get('mode') == 'live' else cfg['test']
