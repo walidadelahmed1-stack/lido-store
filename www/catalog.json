@@ -1,6 +1,6 @@
 {
   "store": "متجر ليدو",
-  "updated": "2026-12-04",
+  "updated": "2026-12-07",
   "apps": [
     {
       "id": "com.walidadel.neonpharaoh",
@@ -116,6 +116,36 @@
       "cloud": false,
       "age": "للجميع",
       "shots": [],
+      "dev": "وليد عادل"
+    },
+    {
+      "id": "com.walidadel.kahraba",
+      "name": "احسب فاتورة الكهرباء",
+      "type": "تطبيق",
+      "tag": "فواتير",
+      "emoji": "💡",
+      "c1": "#0f766e",
+      "c2": "#0ea5e9",
+      "version": "1.0",
+      "versionCode": 1,
+      "size": "~13 MB",
+      "desc": "تطبيق بيحسب فاتورة الكهرباء بالتعريفة الرسمية المطبقة من أغسطس 2026، وبيقولك انت في أنهي شريحة وازاي الفاتورة اتكوّنت.",
+      "apk": "https://github.com/walidadelahmed1-stack/elec-bill-eg/releases/download/apk-latest/app-release.apk",
+      "icon": "icons/com.walidadel.kahraba.png",
+      "cat2": "أدوات · فواتير",
+      "about": "تطبيق بيحسب فاتورة الكهرباء بالتعريفة الرسمية المطبقة من أغسطس 2026، وبيقولك انت في أنهي شريحة وازاي الفاتورة اتكوّنت.\n\nكمان بيحسب استهلاك كل جهاز في البيت ويكلفك كام في الشهر، ويقارن الشهر ده باللي فاته، وبيدي نصائح توفير.\n\nشغال من غير إنترنت، وكل حاجة على بعد ضغطة واحدة.",
+      "news": [
+        "أول إصدار: حساب الفاتورة بالشرائح، حاسبة استهلاك الأجهزة، مقارنة الشهور، ونصايح التوفير"
+      ],
+      "ads": true,
+      "cloud": false,
+      "age": "للجميع",
+      "shots": [
+        "shots/com.walidadel.kahraba/1.jpg",
+        "shots/com.walidadel.kahraba/2.jpg",
+        "shots/com.walidadel.kahraba/3.jpg",
+        "shots/com.walidadel.kahraba/4.jpg"
+      ],
       "dev": "وليد عادل"
     }
   ]
