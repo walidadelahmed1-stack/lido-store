@@ -38,7 +38,7 @@ for p in perms:
         m = m.replace('</manifest>', '    <uses-permission android:name="%s" />\n</manifest>' % p)
 # only the store's own apps may be queried (no QUERY_ALL_PACKAGES)
 if '<queries>' not in m:
-    pk = ''.join('<package android:name="%s"/>' % p for p in ['com.walidadel.neonpharaoh', 'com.walidadel.ropeuntangle', 'com.walidadel.pharaohroll', 'com.walidadel.salati'])
+    pk = ''.join('<package android:name="%s"/>' % p for p in ['com.walidadel.neonpharaoh', 'com.walidadel.ropeuntangle', 'com.walidadel.pharaohroll', 'com.walidadel.salati', 'com.walidadel.kahraba'])
     m = m.replace('</manifest>', '    <queries>' + pk + '</queries>\n</manifest>')
 add = '''<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="%s"/>
     </application>''' % cfg['appId']
@@ -91,4 +91,3 @@ g = re.sub(r'versionCode \d+', 'versionCode ' + vc, g)
 g = re.sub(r'versionName "[^"]*"', 'versionName "1.0.' + vc + '"', g)
 open(gp, 'w', encoding='utf-8').write(g)
 print('patched, build', vc)
-
