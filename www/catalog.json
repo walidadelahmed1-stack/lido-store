@@ -131,7 +131,7 @@
       "size": "~13 MB",
       "desc": "تطبيق بيحسب فاتورة الكهرباء بالتعريفة الرسمية المطبقة من أغسطس 2026، وبيقولك انت في أنهي شريحة وازاي الفاتورة اتكوّنت.",
       "apk": "https://github.com/walidadelahmed1-stack/elec-bill-eg/releases/download/apk-latest/app-release.apk",
-      "icon": "icons/com.walidadel.kahraba.png",
+      "icon": "icons/6-kahraba-icon.png",
       "cat2": "أدوات · فواتير",
       "about": "تطبيق بيحسب فاتورة الكهرباء بالتعريفة الرسمية المطبقة من أغسطس 2026، وبيقولك انت في أنهي شريحة وازاي الفاتورة اتكوّنت.\n\nكمان بيحسب استهلاك كل جهاز في البيت ويكلفك كام في الشهر، ويقارن الشهر ده باللي فاته، وبيدي نصائح توفير.\n\nشغال من غير إنترنت، وكل حاجة على بعد ضغطة واحدة.",
       "news": [
@@ -141,10 +141,10 @@
       "cloud": false,
       "age": "للجميع",
       "shots": [
-        "shots/com.walidadel.kahraba/1.jpg",
-        "shots/com.walidadel.kahraba/2.jpg",
-        "shots/com.walidadel.kahraba/3.jpg",
-        "shots/com.walidadel.kahraba/4.jpg"
+        "shots/com.walidadel.kahraba/1-1.jpg",
+        "shots/com.walidadel.kahraba/2-2.jpg",
+        "shots/com.walidadel.kahraba/4-3.jpg",
+        "shots/com.walidadel.kahraba/3-4.jpg"
       ],
       "dev": "وليد عادل"
     }
